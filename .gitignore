@@ -8,3 +8,6 @@
 
 # Ignore temporary log files
 *.log
+
+target/
+*.class
