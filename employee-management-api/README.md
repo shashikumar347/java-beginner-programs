@@ -1,37 +1,121 @@
-# Employee Management API
+# Employee Management API – Spring Boot + JWT Security
 
-## Project Overview
+## 1. Project Overview
 
-Employee Management API is a RESTful web application developed using Java and Spring Boot. It allows users to perform CRUD (Create, Read, Update, Delete) operations on employee records.
+Employee Management API is a RESTful web application developed using Java and Spring Boot.
+
+It allows users to perform CRUD (Create, Read, Update, Delete) operations on employee records.
 
 Employee information is stored in a MySQL database using Spring Data JPA and Hibernate.
 
-The API is secured with Spring Security and JWT. Users must register and log in to receive an access token, which is required for all protected endpoints. Role-based authorization restricts the admin endpoint to ADMIN accounts only.
+The application is secured using Spring Security and JSON Web Token (JWT) authentication.
 
-## Technologies Used
+Users must register and log in to receive a JWT access token. This token is required to access protected API endpoints.
 
-- Java 21
-- Spring Boot
-- Spring Security
-- JWT (JJWT)
-- Spring Data JPA
-- Hibernate
-- MySQL 8
-- Maven
-- Postman
-- Jakarta Bean Validation
+Role-based authorization restricts administrative operations to users with the ADMIN role.
 
-## Prerequisites
+### Key Features
+
+- Employee CRUD operations.
+- User registration and login.
+- BCrypt password encryption (hashing).
+- JWT-based authentication.
+- Stateless session management.
+- Role-based authorization (ADMIN and USER).
+- Input validation using Jakarta Bean Validation.
+- Global exception handling.
+- MySQL database integration.
+- REST API testing using Postman.
+
+---
+
+## 2. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Java 21 | Programming language |
+| Spring Boot | Backend application framework |
+| Spring Security | Application security |
+| JJWT | JWT generation and validation |
+| Spring Data JPA | Database operations |
+| Hibernate | ORM framework |
+| MySQL 8 | Relational database |
+| Maven | Dependency management and build |
+| Postman | API testing |
+| Jakarta Bean Validation | Request validation |
+
+---
+
+## 3. Prerequisites
 
 Install the following software:
 
-- JDK 21 or compatible JDK
-- MySQL Server 8
-- MySQL Workbench (optional)
-- Postman
-- Git (optional)
+- JDK 21 or compatible JDK.
+- MySQL Server 8.
+- MySQL Workbench (optional).
+- Maven.
+- Postman.
+- Git (optional).
 
-## Database Configuration
+Verify Java and Maven installation:
+
+```bash
+java -version
+javac -version
+mvn -version
+```
+
+---
+
+## 4. Project Architecture
+
+The application follows a layered architecture.
+
+```text
+Employee Management API
+        |
+        v
+Controller Layer
+        |
+        v
+Service Layer
+        |
+        v
+Repository Layer
+        |
+        v
+MySQL Database
+```
+
+### Main Layers
+
+**Controller Layer**
+
+Handles incoming HTTP requests and returns API responses.
+
+**Service Layer**
+
+Contains business logic and processes application operations.
+
+**Repository Layer**
+
+Communicates with the MySQL database using Spring Data JPA.
+
+**Entity Layer**
+
+Defines database entities such as Employee and User.
+
+**DTO Layer**
+
+Transfers request and response data between the client and application.
+
+**Security Layer**
+
+Handles authentication, JWT validation and authorization.
+
+---
+
+## 5. Database Configuration
 
 Create the database in MySQL:
 
@@ -48,396 +132,144 @@ Example configuration:
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/employee_management
 spring.datasource.username=root
-spring.datasource.password=YOUR_PASSWORD
+spring.datasource.password=${DB_PASSWORD}
 
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
 ```
 
-Replace `YOUR_PASSWORD` with your MySQL password.
+Set the database password as an environment variable before running the application.
 
-Hibernate automatically creates the employees table when the application starts, if configured with `ddl-auto=update`.
+Hibernate automatically creates or updates mapped database tables when configured with `ddl-auto=update`.
 
-## Environment Variables
+---
 
-The JWT signing secret is read from an environment variable. It must be set before starting the application. Never commit the secret to GitHub.
+## 6. Environment Variables
 
-Set it in PowerShell before running the app:
+The application uses environment variables to protect sensitive configuration.
 
-```powershell
-$bytes = New-Object byte[] 32
-[System.Security.Cryptography.RNGCryptoServiceProvider]::Create().GetBytes($bytes)
-$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
-```
-
-Or set `JWT_SECRET` through your IDE run configuration or operating system environment variables.
-
-Optional environment variables:
+### Required variables
 
 | Variable | Required | Description |
 |---|---|---|
-| JWT_SECRET | Yes | Base64-encoded JWT signing secret (at least 32 bytes decoded) |
+| DB_PASSWORD | Yes | MySQL database password |
+| JWT_SECRET | Yes | Base64-encoded JWT signing secret |
 
-If the variable is missing, the application fails to start with a clear error.
+The JWT secret must contain at least 32 decoded bytes when using a 256-bit HMAC signing algorithm.
 
-## Application Setup
+### Generate a JWT secret using PowerShell
 
-Clone the repository:
+```powershell
+$bytes = New-Object byte[] 32
+
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+
+$rng.GetBytes($bytes)
+
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+
+$rng.Dispose()
+```
+
+Set the database password:
+
+```powershell
+$env:DB_PASSWORD = "YOUR_MYSQL_PASSWORD"
+```
+
+These commands set environment variables for the current PowerShell session.
+
+Alternatively, configure them through your IDE run configuration or operating system environment variables.
+
+**Security Notes:**
+
+- Never hardcode JWT secrets in source code.
+- Never push database passwords to GitHub.
+- Never share real access tokens.
+- Do not commit application configuration containing actual credentials.
+
+If JWT_SECRET is missing, the application should fail to start with a clear configuration error.
+
+---
+
+## 7. Application Setup
+
+### Step 1: Clone the repository
 
 ```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
 ```
 
-Navigate into the project:
+### Step 2: Navigate to the project directory
 
 ```bash
 cd employee-management-api
 ```
 
-Build the application:
+### Step 3: Build the application
 
 ```bash
-.\mvnw.cmd clean install
+mvn clean install
 ```
 
-Run the application:
+### Step 4: Run the application
 
 ```bash
-.\mvnw.cmd spring-boot:run
+mvn spring-boot:run
 ```
 
 The application runs at:
 
 `http://localhost:8080`
 
-## API Endpoints
+---
 
-Employee base URL:
+## 8. API Endpoints
 
-`http://localhost:8080/api/employees`
+### Authentication Endpoints
 
-Auth base URL:
+Base URL:
 
 `http://localhost:8080/api/auth`
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| POST | /api/auth/register | Public | Register a new user (role USER) |
-| POST | /api/auth/login | Public | Log in and receive a JWT token |
+| POST | /api/auth/register | Public | Register a new user |
+| POST | /api/auth/login | Public | Authenticate and generate JWT |
+
+### Employee Endpoints
+
+Base URL:
+
+`http://localhost:8080/api/employees`
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
 | POST | /api/employees | Authenticated | Create employee |
 | GET | /api/employees | Authenticated | Get all employees |
 | GET | /api/employees/{id} | Authenticated | Get employee by ID |
 | PUT | /api/employees/{id} | Authenticated | Update employee |
 | DELETE | /api/employees/{id} | Authenticated | Delete employee |
-| GET | /api/employees/admin | ADMIN only | Admin-only endpoint |
+| GET | /api/employees/admin | ADMIN only | Access admin endpoint |
 
-Roles:
+### User Roles
 
-- `USER` - created by registration; can access all authenticated employee endpoints.
-- `ADMIN` - seeded automatically on first startup as username `admin`; required for `/api/employees/admin`.
+**USER**
 
-## Authentication and Authorization
+- Created through the registration API.
+- Can access authenticated employee endpoints.
+- Cannot access ADMIN-only endpoints.
 
-1. Register a user with `POST /api/auth/register`.
-2. Log in with `POST /api/auth/login` to receive a JWT access token.
-3. Send the token on protected requests using the header:
+**ADMIN**
 
-```http
-Authorization: Bearer <your-token>
-```
+- Provisioned through the application's initial admin seeding mechanism.
+- Can access authenticated employee endpoints.
+- Can access ADMIN-only endpoints.
 
-Missing, invalid, or expired tokens return `401 Unauthorized`. Authenticated users without the required role return `403 Forbidden`.
+---
 
-## Sample Auth Requests and Responses
+## 9. Authentication and Authorization
 
-### 1. Register
+The application uses JWT-based authentication with Spring Security.
 
-**POST** `/api/auth/register`
-
-Request:
-
-```json
-{
-  "username": "john",
-  "email": "john@example.com",
-  "password": "Password123"
-}
-```
-
-Expected response: `201 Created`
-
-```text
-User registered successfully
-```
-
-The password is stored as a BCrypt hash, never in plain text.
-
-### 2. Register with invalid fields
-
-**POST** `/api/auth/register`
-
-Request:
-
-```json
-{
-  "username": "",
-  "email": "not-an-email",
-  "password": "123"
-}
-```
-
-Expected response: `400 Bad Request`
-
-```json
-{
-  "username": "Username is required",
-  "email": "Please provide a valid email address",
-  "password": "Password must contain at least 8 characters"
-}
-```
-
-### 3. Login
-
-**POST** `/api/auth/login`
-
-Request:
-
-```json
-{
-  "username": "john",
-  "password": "Password123"
-}
-```
-
-Expected response: `200 OK`
-
-```text
-<your-jwt-token>
-```
-
-### 4. Login with wrong password
-
-**POST** `/api/auth/login`
-
-Request:
-
-```json
-{
-  "username": "john",
-  "password": "WrongPassword1"
-}
-```
-
-Expected response: `401 Unauthorized`
-
-```json
-{
-  "error": "Invalid username or password"
-}
-```
-
-### 5. Call protected endpoint without token
-
-**GET** `/api/employees`
-
-Expected response: `401 Unauthorized`
-
-### 6. Call protected endpoint with valid token
-
-**GET** `/api/employees`
-
-Header:
-
-```http
-Authorization: Bearer <your-jwt-token>
-```
-
-Expected response: `200 OK`
-
-### 7. Admin-only endpoint
-
-**GET** `/api/employees/admin`
-
-- With a `USER` token: `403 Forbidden`
-- With the `admin` account token: `200 OK`
-
-```text
-Welcome Admin! Access granted.
-```
-
-## Sample API Requests and Responses
-
-### 1. Create Employee
-
-**POST** `/api/employees`
-
-Request:
-
-```json
-{
-  "name": "Rahul",
-  "email": "rahul@gmail.com",
-  "department": "IT",
-  "salary": 35000
-}
-```
-
-Expected response: `201 Created`
-
-```json
-{
-  "id": 1,
-  "name": "Rahul",
-  "email": "rahul@gmail.com",
-  "department": "IT",
-  "salary": 35000.0
-}
-```
-
-### 2. Get All Employees
-
-**GET** `/api/employees`
-
-Expected response: `200 OK`
-
-```json
-[
-  {
-    "id": 1,
-    "name": "Rahul",
-    "email": "rahul@gmail.com",
-    "department": "IT",
-    "salary": 35000.0
-  }
-]
-```
-
-### 3. Get Employee By ID
-
-**GET** `/api/employees/1`
-
-Expected response: `200 OK`
-
-```json
-{
-  "id": 1,
-  "name": "Rahul",
-  "email": "rahul@gmail.com",
-  "department": "IT",
-  "salary": 35000.0
-}
-```
-
-### 4. Update Employee
-
-**PUT** `/api/employees/1`
-
-Request:
-
-```json
-{
-  "name": "Rahul",
-  "email": "rahul@gmail.com",
-  "department": "Development",
-  "salary": 45000
-}
-```
-
-Expected response: `200 OK`
-
-### 5. Delete Employee
-
-**DELETE** `/api/employees/1`
-
-Expected response: `204 No Content`
-
-## Testing
-
-API endpoints are tested using Postman.
-
-### Postman Security Test Checklist
-
-Run these tests in order:
-
-1. Register a new user - expect `201`.
-2. Register with missing or invalid fields - expect `400` with validation messages.
-3. Log in with correct credentials - expect `200` and a JWT token.
-4. Log in with an incorrect password - expect `401`.
-5. Call `GET /api/employees` without a token - expect `401`.
-6. Call `GET /api/employees` with a valid `Bearer` token - expect `200`.
-7. Call `GET /api/employees` with an invalid or expired token - expect `401`.
-8. Call `GET /api/employees/admin` with a `USER` token - expect `403`.
-9. Call `GET /api/employees/admin` with the `admin` token - expect `200`.
-
-Employee CRUD requests also require the `Authorization: Bearer <token>` header.
-
-### Successful Test Cases
-
-- Create an employee successfully.
-- Retrieve all employees.
-- Retrieve an employee using an existing ID.
-- Update employee details.
-- Delete an existing employee.
-
-### Invalid Input Test Case
-
-Send a POST request with invalid employee details:
-
-```json
-{
-  "name": "",
-  "email": "invalid-email",
-  "department": "",
-  "salary": -100
-}
-```
-
-Expected response: `400 Bad Request`, with validation error messages for invalid fields.
-
-### Not Found Test Cases
-
-Test the following requests using a nonexistent employee ID:
-
-- GET `/api/employees/999`
-- PUT `/api/employees/999`
-- DELETE `/api/employees/999`
-
-Expected response: `404 Not Found`.
-
-Example error response:
-
-```json
-{
-  "error": "Employee not found with ID: 999"
-}
-```
-
-## Database Verification
-
-Execute the following SQL queries:
-
-```sql
-USE employee_management;
-
-SHOW TABLES;
-
-SELECT * FROM employees;
-
-SELECT id, username, email, role FROM users;
-```
-
-The `users` table stores BCrypt-hashed passwords. Verify that the `password` column contains a hash starting with `$2a$` or `$2b$`, not plain text.
-
-## Build and Test
-
-Run the following command to build the project and execute automated tests:
-
-```bash
-.\mvnw.cmd clean install
-```
-
-The build should finish with `BUILD SUCCESS`.
-
-## Author
-
-Employee Management API - Java Spring Boot Learning Project.
+### Authentication
