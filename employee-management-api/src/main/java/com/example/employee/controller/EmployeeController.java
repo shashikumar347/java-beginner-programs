@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -20,6 +21,12 @@ public class EmployeeController {
     public EmployeeController(EmployeeService employeeService) {
         this.employeeService = employeeService;
     }
+
+    @GetMapping("/admin")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<String> adminAccess() {
+    return ResponseEntity.ok("Welcome Admin! Access granted.");
+}
 
     // Create employee
     @PostMapping
