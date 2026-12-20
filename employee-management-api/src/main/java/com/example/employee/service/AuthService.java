@@ -60,15 +60,6 @@ public class AuthService {
                         new BadCredentialsException(
                                 "Invalid username or password"));
 
-        // Debugging password matching
-        System.out.println(
-                "Password matches: " +
-                passwordEncoder.matches(
-                        request.getPassword(),
-                        user.getPassword()
-                )
-        );
-
         if (!passwordEncoder.matches(
                 request.getPassword(),
                 user.getPassword())) {

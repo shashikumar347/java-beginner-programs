@@ -23,8 +23,13 @@ public class ResetTestUserPassword implements CommandLineRunner {
     public void run(String... args) {
 
         User user = userRepository.findByUsername("testuser123")
-                .orElseThrow(() ->
-                    new RuntimeException("User not found"));
+                .orElse(null);
+
+        if (user == null) {
+            System.out.println(
+                    "testuser123 not found - skipping password reset");
+            return;
+        }
 
         user.setPassword(passwordEncoder.encode("Test123"));
 
