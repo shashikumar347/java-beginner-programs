@@ -1,71 +1,46 @@
 
 package com.example.employee.exception;
 
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.util.HashMap;
-import java.util.Map;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Handle duplicate username or email
-    @ExceptionHandler(DuplicateResourceException.class)
-    public ResponseEntity<Map<String, String>> handleDuplicateResource(
-            DuplicateResourceException ex) {
-
-        Map<String, String> response = new HashMap<>();
-        response.put("error", ex.getMessage());
+    // Handle external API timeout errors
+    @ExceptionHandler(ExternalApiTimeoutException.class)
+    public ResponseEntity<Map<String, String>> handleTimeout(
+            ExternalApiTimeoutException ex) {
 
         return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(response);
+                .status(HttpStatus.GATEWAY_TIMEOUT)
+                .body(Map.of("error", ex.getMessage()));
     }
 
-    // Handle failed login with wrong username or password
-    @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<Map<String, String>> handleBadCredentials(
-            BadCredentialsException ex) {
-
-        Map<String, String> response = new HashMap<>();
-        response.put("error", "Invalid username or password");
+    // Handle external API errors
+    @ExceptionHandler(ExternalApiException.class)
+    public ResponseEntity<Map<String, String>> handleExternalApiError(
+            ExternalApiException ex) {
 
         return ResponseEntity
-                .status(HttpStatus.UNAUTHORIZED)
-                .body(response);
+                .status(HttpStatus.BAD_GATEWAY)
+                .body(Map.of("error", ex.getMessage()));
     }
 
-    // Handle validation errors
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> handleValidationErrors(
-            MethodArgumentNotValidException ex) {
-
-        Map<String, String> errors = new HashMap<>();
-
-        ex.getBindingResult().getFieldErrors().forEach(error ->
-                errors.put(error.getField(), error.getDefaultMessage())
-        );
+    // Handle invalid path variable types
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex) {
 
         return ResponseEntity
-                .badRequest()
-                .body(errors);
-    }
-
-    // Handle employee not found
-    @ExceptionHandler(EmployeeNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleEmployeeNotFound(
-            EmployeeNotFoundException ex) {
-
-        Map<String, String> response = new HashMap<>();
-        response.put("error", ex.getMessage());
-
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(response);
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of(
+                        "error", "Invalid ID. Please provide a numeric ID."
+                ));
     }
 }
